@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Translator & IDE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(to bottom right, #0f172a, #1e293b, #0f172a);
+            min-height: 100vh;
+        }
+        textarea {
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body class="text-white p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="flex items-center justify-center gap-3 mb-3">
+                <svg class="w-10 h-10 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                </svg>
+                <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                    Code Translator & IDE
+                </h1>
+            </div>
+            <p class="text-slate-400">Translate code between languages and test it instantly</p>
+        </div>
+
+        <!-- Code Panels -->
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+            <!-- Source Code Panel -->
+            <div class="bg-slate-800/50 backdrop-blur rounded-lg border border-slate-700 overflow-hidden">
+                <div class="bg-slate-700/50 px-4 py-3 border-b border-slate-600 flex items-center justify-between">
+                    <span class="font-semibold text-sm">Source Code</span>
+                    <div class="flex items-center gap-2">
+                        <button id="detectBtn" class="bg-purple-600 hover:bg-purple-700 disabled:bg-slate-600 disabled:cursor-not-allowed px-3 py-1 rounded text-sm font-medium transition-colors flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                            </svg>
+                            <span id="detectBtnText">Auto-detect</span>
+                        </button>
+                        <select id="sourceLang" class="bg-slate-600 rounded px-3 py-1 text-sm border border-slate-500 focus:outline-none focus:border-blue-400">
+                            <option>Python</option>
+                            <option>JavaScript</option>
+                            <option>Java</option>
+                            <option>C++</option>
+                            <option>C#</option>
+                            <option>Go</option>
+                            <option>Rust</option>
+                            <option>TypeScript</option>
+                            <option>Ruby</option>
+                            <option>PHP</option>
+                            <option>Swift</option>
+                            <option>Kotlin</option>
+                        </select>
+                    </div>
+                </div>
+                <textarea id="sourceCode" placeholder="Paste your code here..." class="w-full h-96 bg-slate-900/50 p-4 text-sm focus:outline-none resize-none" spellcheck="false"></textarea>
+            </div>
+
+            <!-- Translated Code Panel -->
+            <div class="bg-slate-800/50 backdrop-blur rounded-lg border border-slate-700 overflow-hidden">
+                <div class="bg-slate-700/50 px-4 py-3 border-b border-slate-600 flex items-center justify-between">
+                    <span class="font-semibold text-sm">Translated Code</span>
+                    <div class="flex items-center gap-2">
+                        <select id="targetLang" class="bg-slate-600 rounded px-3 py-1 text-sm border border-slate-500 focus:outline-none focus:border-blue-400">
+                            <option>Python</option>
+                            <option selected>JavaScript</option>
+                            <option>Java</option>
+                            <option>C++</option>
+                            <option>C#</option>
+                            <option>Go</option>
+                            <option>Rust</option>
+                            <option>TypeScript</option>
+                            <option>Ruby</option>
+                            <option>PHP</option>
+                            <option>Swift</option>
+                            <option>Kotlin</option>
+                        </select>
+                        <button id="copyBtn" class="p-1.5 hover:bg-slate-600 rounded transition-colors hidden" title="Copy to clipboard">
+                            <svg id="copyIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <textarea id="translatedCode" readonly placeholder="Translated code will appear here..." class="w-full h-96 bg-slate-900/50 p-4 text-sm focus:outline-none resize-none" spellcheck="false"></textarea>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-4 justify-center mb-6">
+            <button id="translateBtn" class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-600 disabled:cursor-not-allowed px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                </svg>
+                <span id="translateBtnText">Translate Code</span>
+            </button>
+            
+            <button id="runBtn" class="bg-green-600 hover:bg-green-700 disabled:bg-slate-600 disabled:cursor-not-allowed px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2 hidden">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="runBtnText">Run Code</span>
+            </button>
+        </div>
+
+        <!-- Output/Error Panel -->
+        <div id="outputPanel" class="bg-slate-800/50 backdrop-blur rounded-lg border border-slate-700 overflow-hidden hidden">
+            <div id="outputHeader" class="px-4 py-3 border-b font-semibold text-sm flex items-center gap-2">
+                <span id="outputTitle">Output</span>
+            </div>
+            <pre id="outputContent" class="p-4 text-sm overflow-x-auto"></pre>
+        </div>
+
+        <!-- Info Messages -->
+        <div id="infoPanel" class="hidden"></div>
+    </div>
+
+    <script>
+        const LANGUAGES = ['Python', 'JavaScript', 'Java', 'C++', 'C#', 'Go', 'Rust', 'TypeScript', 'Ruby', 'PHP', 'Swift', 'Kotlin'];
+        const EXECUTABLE_LANGUAGES = ['JavaScript', 'Python'];
+
+        let pyodideLoaded = false;
+
+        const elements = {
+            sourceCode: document.getElementById('sourceCode'),
+            translatedCode: document.getElementById('translatedCode'),
+            sourceLang: document.getElementById('sourceLang'),
+            targetLang: document.getElementById('targetLang'),
+            translateBtn: document.getElementById('translateBtn'),
+            translateBtnText: document.getElementById('translateBtnText'),
+            runBtn: document.getElementById('runBtn'),
+            runBtnText: document.getElementById('runBtnText'),
+            copyBtn: document.getElementById('copyBtn'),
+            detectBtn: document.getElementById('detectBtn'),
+            detectBtnText: document.getElementById('detectBtnText'),
+            outputPanel: document.getElementById('outputPanel'),
+            outputHeader: document.getElementById('outputHeader'),
+            outputTitle: document.getElementById('outputTitle'),
+            outputContent: document.getElementById('outputContent'),
+            infoPanel: document.getElementById('infoPanel')
+        };
+
+        // Auto-detect language
+        elements.detectBtn.addEventListener('click', async () => {
+            if (!elements.sourceCode.value.trim()) {
+                showError('Please enter some code first');
+                return;
+            }
+
+            elements.detectBtn.disabled = true;
+            elements.detectBtnText.textContent = 'Detecting...';
+
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1000,
+                        messages: [{
+                            role: 'user',
+                            content: `Analyze this code and detect its programming language. Pay close attention to:
+- Type declarations (e.g., "public class" = Java, not JavaScript)
+- Import statements (e.g., "import java.util" = Java, "import React" = JavaScript/TypeScript)
+- Syntax patterns (e.g., System.out.println = Java, console.log = JavaScript)
+- File structure and conventions
+- Static typing vs dynamic typing
+
+Respond with ONLY ONE of these exact language names: ${LANGUAGES.join(', ')}.
+Be very careful to distinguish between Java and JavaScript - they are completely different languages.
+
+Code to analyze:
+${elements.sourceCode.value}`
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                const detected = data.content[0].text.trim();
+                
+                const match = LANGUAGES.find(lang => lang.toLowerCase() === detected.toLowerCase()) ||
+                             LANGUAGES.find(lang => detected.toLowerCase().includes(lang.toLowerCase()));
+                
+                if (match) {
+                    elements.sourceLang.value = match;
+                } else {
+                    showError(`Detected "${detected}" but couldn't match it to supported languages`);
+                }
+            } catch (err) {
+                showError('Detection failed: ' + err.message);
+            } finally {
+                elements.detectBtn.disabled = false;
+                elements.detectBtnText.textContent = 'Auto-detect';
+            }
+        });
+
+        // Translate code
+        elements.translateBtn.addEventListener('click', async () => {
+            if (!elements.sourceCode.value.trim()) {
+                showError('Please enter some code to translate');
+                return;
+            }
+
+            elements.translateBtn.disabled = true;
+            elements.translateBtnText.textContent = 'Translating...';
+            elements.translatedCode.value = '';
+            hideOutput();
+
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1000,
+                        messages: [{
+                            role: 'user',
+                            content: `Translate this ${elements.sourceLang.value} code to ${elements.targetLang.value}. Only respond with the translated code, no explanations or markdown:\n\n${elements.sourceCode.value}`
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                const translated = data.content[0].text.replace(/```[\w]*\n?/g, '').trim();
+                elements.translatedCode.value = translated;
+                elements.copyBtn.classList.remove('hidden');
+                
+                updateRunButton();
+                showInfoMessage();
+            } catch (err) {
+                showError('Translation failed: ' + err.message);
+            } finally {
+                elements.translateBtn.disabled = false;
+                elements.translateBtnText.textContent = 'Translate Code';
+            }
+        });
+
+        // Copy to clipboard
+        elements.copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(elements.translatedCode.value);
+            const originalHTML = elements.copyBtn.innerHTML;
+            elements.copyBtn.innerHTML = '<svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
+            setTimeout(() => { elements.copyBtn.innerHTML = originalHTML; }, 2000);
+        });
+
+        // Run code
+        elements.runBtn.addEventListener('click', async () => {
+            const targetLang = elements.targetLang.value;
+            
+            if (!EXECUTABLE_LANGUAGES.includes(targetLang)) {
+                showError(`${targetLang} cannot be executed in the browser. Only JavaScript and Python support in-browser execution.`);
+                return;
+            }
+
+            elements.runBtn.disabled = true;
+            elements.runBtnText.textContent = 'Running...';
+            hideOutput();
+
+            try {
+                if (targetLang === 'JavaScript') {
+                    await executeJavaScript();
+                } else if (targetLang === 'Python') {
+                    await executePython();
+                }
+            } catch (err) {
+                showError('Execution error: ' + err.message);
+            } finally {
+                elements.runBtn.disabled = false;
+                elements.runBtnText.textContent = 'Run Code';
+            }
+        });
+
+        async function executeJavaScript() {
+            const logs = [];
+            const originalLog = console.log;
+            const originalError = console.error;
+            
+            console.log = (...args) => {
+                logs.push(args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' '));
+            };
+            
+            console.error = (...args) => {
+                logs.push('ERROR: ' + args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' '));
+            };
+
+            try {
+                const result = new Function(elements.translatedCode.value)();
+                if (result !== undefined) {
+                    logs.push('Return value: ' + (typeof result === 'object' ? JSON.stringify(result, null, 2) : String(result)));
+                }
+                showOutput(logs.length > 0 ? logs.join('\n') : 'Code executed successfully (no output)');
+            } catch (err) {
+                showError('JavaScript execution error:\n' + err.message + '\n' + err.stack);
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+        }
+
+        async function executePython() {
+            if (!window.pyodide) {
+                showOutput('Loading Python environment (this may take a moment)...');
+                
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js';
+                
+                script.onload = async () => {
+                    try {
+                        window.pyodide = await loadPyodide({
+                            indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/'
+                        });
+                        runPythonCode();
+                    } catch (err) {
+                        showError('Failed to load Python: ' + err.message);
+                    }
+                };
+                
+                script.onerror = () => showError('Failed to load Python environment');
+                document.head.appendChild(script);
+            } else {
+                runPythonCode();
+            }
+        }
+
+        async function runPythonCode() {
+            try {
+                await window.pyodide.runPythonAsync(`
+import sys
+from io import StringIO
+sys.stdout = StringIO()
+                `);
+                
+                await window.pyodide.runPythonAsync(elements.translatedCode.value);
+                const stdout = await window.pyodide.runPythonAsync('sys.stdout.getvalue()');
+                
+                showOutput(stdout || 'Code executed successfully (no output)');
+            } catch (err) {
+                showError('Python execution error:\n' + err.message);
+            }
+        }
+
+        function updateRunButton() {
+            const canExecute = EXECUTABLE_LANGUAGES.includes(elements.targetLang.value);
+            elements.runBtn.classList.toggle('hidden', !canExecute || !elements.translatedCode.value);
+        }
+
+        function showOutput(text) {
+            elements.outputPanel.classList.remove('hidden');
+            elements.outputHeader.className = 'px-4 py-3 border-b font-semibold text-sm flex items-center gap-2 bg-green-900/30 border-green-700';
+            elements.outputTitle.textContent = 'Output';
+            elements.outputContent.className = 'p-4 text-sm overflow-x-auto text-green-300';
+            elements.outputContent.textContent = text;
+        }
+
+        function showError(text) {
+            elements.outputPanel.classList.remove('hidden');
+            elements.outputHeader.className = 'px-4 py-3 border-b font-semibold text-sm flex items-center gap-2 bg-red-900/30 border-red-700';
+            elements.outputTitle.textContent = 'Error';
+            elements.outputContent.className = 'p-4 text-sm overflow-x-auto text-red-300';
+            elements.outputContent.textContent = text;
+        }
+
+        function hideOutput() {
+            elements.outputPanel.classList.add('hidden');
+        }
+
+        function showInfoMessage() {
+            const targetLang = elements.targetLang.value;
+            const canExecute = EXECUTABLE_LANGUAGES.includes(targetLang);
+            
+            if (canExecute) {
+                elements.infoPanel.innerHTML = `
+                    <div class="bg-blue-900/20 border border-blue-700 rounded-lg p-4 flex items-start gap-3 mt-6">
+                        <svg class="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <div class="text-sm text-blue-200">
+                            <strong>Ready to execute!</strong> Click "Run Code" to test your ${targetLang} translation directly in the browser.
+                        </div>
+                    </div>
+                `;
+            } else {
+                elements.infoPanel.innerHTML = `
+                    <div class="bg-amber-900/20 border border-amber-700 rounded-lg p-4 flex items-start gap-3 mt-6">
+                        <svg class="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <div class="text-sm text-amber-200">
+                            <strong>Note:</strong> ${targetLang} cannot be executed in the browser due to compilation requirements. 
+                            Only JavaScript and Python support in-browser execution. Copy the translated code and run it in your local development environment.
+                        </div>
+                    </div>
+                `;
+            }
+            elements.infoPanel.classList.remove('hidden');
+        }
+
+        elements.targetLang.addEventListener('change', () => {
+            updateRunButton();
+            if (elements.translatedCode.value) showInfoMessage();
+        });
+    </script>
+</body>
+</html>
